@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ลงทะเบียนงานปีใหม่ 2027</title>
+<meta name="format-detection" content="telephone=no">
+<style>
+  :root { --navy: #0b2a80; --ink: #0b1f45; --muted: #51638c; --line: #c9d6ee; --ok: #0f8a58; --bad: #c22a3c; color-scheme: light; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; min-height: 100%; }
+  body { font-family: "IBM Plex Sans Thai", "Sarabun", "Noto Sans Thai", system-ui, "Leelawadee UI", sans-serif; color: var(--ink); background: #eaf1fc; line-height: 1.45; -webkit-text-size-adjust: 100%; }
+  header { background: linear-gradient(180deg, #123a9c, #061a4f); color: #fff; padding: 18px 20px 20px; text-align: center; }
+  header h1 { margin: 0; font-size: 22px; }
+  header p { margin: 2px 0 0; color: #bcd3f8; font-size: 15px; }
+  main { max-width: 460px; margin: 0 auto; padding: 18px 16px 28px; }
+  section { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 22px 18px; text-align: center; }
+  h2 { margin: 0 0 4px; font-size: 22px; }
+  .zh { display: block; font-size: 14px; font-weight: 400; color: var(--muted); }
+  #code { width: 100%; margin: 14px 0 0; padding: 10px 0 10px .35em; font: inherit; font-size: 46px; font-weight: 700; letter-spacing: .35em; text-align: center; color: var(--ink); background: #f5f9ff; border: 2px solid #7ea6e8; border-radius: 16px; font-variant-numeric: tabular-nums; }
+  #code:focus { outline: 3px solid #9cc2ff; }
+  #code::placeholder { color: #c3d0e8; }
+  .msg { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: #fdecee; color: var(--bad); font-weight: 600; }
+  button { display: block; width: 100%; margin-top: 14px; padding: 15px; font: inherit; font-size: 20px; font-weight: 700; border-radius: 16px; border: 0; background: var(--navy); color: #fff; cursor: pointer; }
+  button:disabled { background: #a9b8d6; }
+  button.yes { background: var(--ok); }
+  button.plain { background: #fff; color: var(--navy); border: 2px solid var(--line); font-size: 17px; padding: 12px; }
+  button .zh { color: inherit; opacity: .85; }
+  .id { font-size: 30px; font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; }
+  .nm { font-size: 27px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+  .dp { color: var(--muted); }
+  .who { margin: 14px 0 4px; padding: 14px 10px; border-radius: 16px; background: #f0f6ff; }
+  #done { border: 0; background: var(--ok); color: #fff; padding: 28px 18px; }
+  #done .tick { width: 92px; height: 92px; margin: 0 auto 8px; border-radius: 50%; background: #fff; color: var(--ok); display: grid; place-items: center; }
+  #done h2 { font-size: 28px; }
+  #done .zh, #done .dp, #done .id { color: #fff; }
+  #done .who { background: rgba(255, 255, 255, .16); }
+  .wait { margin: 10px 0 0; color: var(--muted); font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ลงทะเบียนงานปีใหม่ 2027</h1>
+  <p>ฉลองครบรอบ 25 ปี · 尾牙簽到</p>
+</header>
+<main aria-live="polite">
+  <section id="ask" hidden>
+    <h2>ใส่รหัสพนักงาน<span class="zh">請輸入工號</span></h2>
+    <form id="form" autocomplete="off">
+      <input id="code" inputmode="numeric" maxlength="4" placeholder="0000" aria-label="รหัสพนักงาน 4 หลัก" enterkeyhint="done">
+      <p class="msg" id="msg" role="alert" hidden></p>
+      <button class="yes" id="go" disabled>ลงทะเบียน<span class="zh">簽到</span></button>
+      <p class="wait" id="wait" hidden>กำลังลงทะเบียน รอสักครู่…</p>
+    </form>
+  </section>
+  <section id="done" hidden>
+    <div class="tick"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg></div>
+    <h2>คุณลงทะเบียนแล้ว<span class="zh">您已完成簽到</span></h2>
+    <div class="who"><div class="id"></div><div class="nm"></div><div class="dp"></div></div>
+    <p id="when" style="margin:10px 0 0;font-size:18px;font-weight:600"></p>
+  </section>
+  <div id="more" hidden>
+    <button class="plain" id="undo">ไม่ใช่ฉัน ใส่รหัสใหม่<span class="zh">不是我，重新輸入</span></button>
+    <button class="plain" id="next">ลงทะเบียนให้อีกคน<span class="zh">為其他人簽到</span></button>
+  </div>
+</main>
+<script>
+'use strict';
+const CFG = {"api": "https://script.google.com/macros/s/AKfycbzslChXsQ-E1HB-oMOLzle1J3Hl0vSXsW-pV_IzIKbOEJHYE6oW7zc--V5Td1H6t_XnuQ/exec", "open": true};
+const $ = s => document.querySelector(s);
+let emp = '', mine = false, busy = false;
+// มือถือเครื่องนี้ (ใช้ยกเลิกได้เฉพาะเครื่องที่ลงไว้)
+const DEV = (() => {
+  const make = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+  try { let d = localStorage.getItem('checkin-dev') || ''; if (!/^[0-9a-f]{32}$/.test(d)) { d = make(); localStorage.setItem('checkin-dev', d); } return d; }
+  catch { return make(); }
+})();
+// เรียกโปรแกรมบน Google · ไม่ตอบใน 20 วิ หรือเน็ตหลุด = null
+// หน้าบน Google ใช้ google.script.run · หน้าที่วางเว็บอื่น (CFG.api) ส่งตรงไปลิงก์ /exec แบบไม่ใช้บัญชี Google ของมือถือ
+const OPS = { checkIn: 'in', undo: 'undo', hello: 'hello' };
+function run(fn, ...args) {
+  return new Promise(done => {
+    const t = setTimeout(() => done(null), 20000);
+    const ok = r => { clearTimeout(t); done(r && typeof r === 'object' ? r : null); }, bad = () => { clearTimeout(t); done(null); };
+    if (!CFG.api) return google.script.run.withSuccessHandler(ok).withFailureHandler(bad)[fn](...args);
+    fetch(CFG.api, { method: 'POST', body: JSON.stringify({ op: OPS[fn], code: args[0], dev: args[1] }), credentials: 'omit', cache: 'no-store' })
+      .then(r => r.ok ? r.json() : null).then(ok, bad);
+  });
+}
+function say(t) { $('#msg').textContent = t || ''; $('#msg').hidden = !t; }
+function ask(t) { $('#done').hidden = $('#more').hidden = true; $('#ask').hidden = false; $('#code').value = ''; $('#go').disabled = true; say(t); $('#code').focus(); }
+$('#code').addEventListener('input', e => {
+  const v = e.target.value.replace(/[๐-๙]/g, c => '๐๑๒๓๔๕๖๗๘๙'.indexOf(c)).replace(/\D/g, '').slice(0, 4);
+  if (v !== e.target.value) e.target.value = v;
+  $('#go').disabled = busy || v.length !== 4; say('');
+});
+$('#form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const v = $('#code').value;
+  if (busy || v.length !== 4) return;
+  busy = true; $('#go').disabled = true; $('#wait').hidden = false;
+  const r = await run('checkIn', v, DEV);
+  busy = false; $('#go').disabled = false; $('#wait').hidden = true;
+  if (!r) return say('เน็ตหลุด ลองกดอีกครั้ง');
+  if (!r.me) { say(r.error || 'ลองใหม่อีกครั้ง'); return $('#code').select(); }
+  emp = r.me.id; mine = r.mine;
+  for (const [c, k] of [['id', 'id'], ['nm', 'name'], ['dp', 'dept']]) $(`#done .${c}`).textContent = r.me[k];
+  $('#when').textContent = `${r.again ? 'ลงไว้ตั้งแต่' : 'เวลา'} ${r.me.time} น.`;
+  $('#code').blur(); $('#ask').hidden = true; $('#done').hidden = $('#more').hidden = false; $('#next').hidden = !mine; scrollTo(0, 0);
+});
+$('#undo').addEventListener('click', async () => {
+  if (busy) return;
+  if (mine) { busy = true; const r = await run('undo', emp, DEV); busy = false; if (!r) return alert('เน็ตหลุด ยังยกเลิกไม่ได้ ลองกดอีกครั้ง'); }
+  ask('');
+});
+$('#next').addEventListener('click', () => ask(''));
+const CLOSED = 'ปิดรับลงทะเบียนแล้ว ถ้ายังไม่ได้ลง ติดต่อทีมงาน';
+ask(CFG.open ? '' : CLOSED);
+// หน้าบนเว็บอื่น: ถามว่ายังเปิดรับไหม (ปลุกระบบบน Google ให้พร้อมไปด้วย)
+if (CFG.api) run('hello').then(r => { if (r && r.open === false && !busy && !$('#ask').hidden && !$('#code').value) say(CLOSED); });
+</script>
+</body>
+</html>
