@@ -38,6 +38,10 @@
   #done .zh, #done .dp, #done .id { color: #fff; }
   #done .who { background: rgba(255, 255, 255, .16); }
   .wait { margin: 10px 0 0; color: var(--muted); font-weight: 600; }
+  .big { font-size: 56px; line-height: 1; margin-bottom: 8px; }
+  .note { margin: 10px 0 0; color: var(--muted); }
+  .note b { color: var(--ink); }
+  .lbl { color: var(--muted); font-size: 15px; }
 </style>
 </head>
 <body>
@@ -46,14 +50,19 @@
   <p>ฉลองครบรอบ 25 ปี · 尾牙簽到</p>
 </header>
 <main aria-live="polite">
-  <section id="ask" hidden>
-    <h2>ใส่รหัสพนักงาน<span class="zh">請輸入工號</span></h2>
-    <form id="form" autocomplete="off">
-      <input id="code" inputmode="numeric" maxlength="4" placeholder="0000" aria-label="รหัสพนักงาน 4 หลัก" enterkeyhint="done">
-      <p class="msg" id="msg" role="alert" hidden></p>
-      <button class="yes" id="go" disabled>ลงทะเบียน<span class="zh">簽到</span></button>
-      <p class="wait" id="wait" hidden>กำลังลงทะเบียน รอสักครู่…</p>
-    </form>
+  <section id="card" hidden>
+    <h2>ลงทะเบียนเข้างาน<span class="zh">尾牙簽到</span></h2>
+    <div class="who"><div class="lbl">รหัสพนักงานบนบัตร <span lang="zh">卡上工號</span></div><div class="id" id="cid"></div></div>
+    <p class="msg" id="msg" role="alert" hidden></p>
+    <button class="yes" id="go">ลงทะเบียน<span class="zh">簽到</span></button>
+    <p class="wait" id="wait" hidden>กำลังลงทะเบียน รอสักครู่…</p>
+  </section>
+  <section id="nocard" hidden>
+    <div class="big" aria-hidden="true">🎫</div>
+    <h2>สแกน QR บนบัตรของตัวเอง<span class="zh">請掃描自己卡片上的 QR Code</span></h2>
+    <p class="msg" id="msg2" role="alert" hidden></p>
+    <p class="note">ใช้กล้องมือถือสแกน QR บน<b>บัตรเข้างานของคุณ</b> แล้วกดลงทะเบียน</p>
+    <p class="note">ไม่มีบัตร / บัตรหาย ติดต่อทีมงานที่โต๊ะลงทะเบียน<span class="zh">沒有卡片請洽簽到處工作人員</span></p>
   </section>
   <section id="done" hidden>
     <div class="tick"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg></div>
@@ -62,15 +71,17 @@
     <p id="when" style="margin:10px 0 0;font-size:18px;font-weight:600"></p>
   </section>
   <div id="more" hidden>
-    <button class="plain" id="undo">ไม่ใช่ฉัน ใส่รหัสใหม่<span class="zh">不是我，重新輸入</span></button>
-    <button class="plain" id="next">ลงทะเบียนให้อีกคน<span class="zh">為其他人簽到</span></button>
+    <button class="plain" id="undo">ไม่ใช่ฉัน (สแกนผิดใบ) ยกเลิก<span class="zh">不是我，取消簽到</span></button>
   </div>
 </main>
 <script>
 'use strict';
 const CFG = {"api": "https://script.google.com/macros/s/AKfycbzslChXsQ-E1HB-oMOLzle1J3Hl0vSXsW-pV_IzIKbOEJHYE6oW7zc--V5Td1H6t_XnuQ/exec", "open": true};
 const $ = s => document.querySelector(s);
-let emp = '', mine = false, busy = false;
+let busy = false, mine = false;
+// บัตร QR รายคน (22/12/2569): ลิงก์บนบัตร = หน้านี้ ?c=<รหัส 4 หลัก><รหัสตรวจ 4 ตัว> · ไม่มีช่องพิมพ์รหัส (ลงแทนคนอื่นไม่ได้)
+const RAW = String(CFG.card || new URLSearchParams(location.search).get('c') || '').trim().toUpperCase();
+const CARD = /^(\d{4})([0-9A-Z]{4})$/.exec(RAW);
 // มือถือเครื่องนี้ (ใช้ยกเลิกได้เฉพาะเครื่องที่ลงไว้)
 const DEV = (() => {
   const make = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
@@ -85,41 +96,35 @@ function run(fn, ...args) {
     const t = setTimeout(() => done(null), 20000);
     const ok = r => { clearTimeout(t); done(r && typeof r === 'object' ? r : null); }, bad = () => { clearTimeout(t); done(null); };
     if (!CFG.api) return google.script.run.withSuccessHandler(ok).withFailureHandler(bad)[fn](...args);
-    fetch(CFG.api, { method: 'POST', body: JSON.stringify({ op: OPS[fn], code: args[0], dev: args[1] }), credentials: 'omit', cache: 'no-store' })
+    fetch(CFG.api, { method: 'POST', body: JSON.stringify({ op: OPS[fn], code: args[0], dev: args[1], card: args[2] }), credentials: 'omit', cache: 'no-store' })
       .then(r => r.ok ? r.json() : null).then(ok, bad);
   });
 }
 function say(t) { $('#msg').textContent = t || ''; $('#msg').hidden = !t; }
-function ask(t) { $('#done').hidden = $('#more').hidden = true; $('#ask').hidden = false; $('#code').value = ''; $('#go').disabled = true; say(t); $('#code').focus(); }
-$('#code').addEventListener('input', e => {
-  const v = e.target.value.replace(/[๐-๙]/g, c => '๐๑๒๓๔๕๖๗๘๙'.indexOf(c)).replace(/\D/g, '').slice(0, 4);
-  if (v !== e.target.value) e.target.value = v;
-  $('#go').disabled = busy || v.length !== 4; say('');
-});
-$('#form').addEventListener('submit', async e => {
-  e.preventDefault();
-  const v = $('#code').value;
-  if (busy || v.length !== 4) return;
-  busy = true; $('#go').disabled = true; $('#wait').hidden = false;
-  const r = await run('checkIn', v, DEV);
+function show(id) { for (const s of ['card', 'nocard', 'done']) $('#' + s).hidden = s !== id; $('#more').hidden = !(id === 'done' && mine); scrollTo(0, 0); }
+$('#go').addEventListener('click', async () => {
+  if (busy || !CARD) return;
+  busy = true; $('#go').disabled = true; $('#wait').hidden = false; say('');
+  const r = await run('checkIn', CARD[1], DEV, CARD[2]);
   busy = false; $('#go').disabled = false; $('#wait').hidden = true;
   if (!r) return say('เน็ตหลุด ลองกดอีกครั้ง');
-  if (!r.me) { say(r.error || 'ลองใหม่อีกครั้ง'); return $('#code').select(); }
-  emp = r.me.id; mine = r.mine;
+  if (!r.me) return say(r.error || 'ลองใหม่อีกครั้ง');
+  mine = !!r.mine;
   for (const [c, k] of [['id', 'id'], ['nm', 'name'], ['dp', 'dept']]) $(`#done .${c}`).textContent = r.me[k];
   $('#when').textContent = `${r.again ? 'ลงไว้ตั้งแต่' : 'เวลา'} ${r.me.time} น.`;
-  $('#code').blur(); $('#ask').hidden = true; $('#done').hidden = $('#more').hidden = false; $('#next').hidden = !mine; scrollTo(0, 0);
+  show('done');
 });
 $('#undo').addEventListener('click', async () => {
-  if (busy) return;
-  if (mine) { busy = true; const r = await run('undo', emp, DEV); busy = false; if (!r) return alert('เน็ตหลุด ยังยกเลิกไม่ได้ ลองกดอีกครั้ง'); }
-  ask('');
+  if (busy || !mine) return;
+  busy = true; const r = await run('undo', CARD[1], DEV); busy = false;
+  if (!r) return alert('เน็ตหลุด ยังยกเลิกไม่ได้ ลองกดอีกครั้ง');
+  mine = false; show('card'); say('');
 });
-$('#next').addEventListener('click', () => ask(''));
 const CLOSED = 'ปิดรับลงทะเบียนแล้ว ถ้ายังไม่ได้ลง ติดต่อทีมงาน';
-ask(CFG.open ? '' : CLOSED);
+if (CARD) { $('#cid').textContent = CARD[1]; show('card'); if (CFG.open === false) say(CLOSED); }
+else { show('nocard'); if (RAW) { $('#msg2').textContent = 'QR นี้ไม่ใช่บัตรเข้างาน'; $('#msg2').hidden = false; } }
 // หน้าบนเว็บอื่น: ถามว่ายังเปิดรับไหม (ปลุกระบบบน Google ให้พร้อมไปด้วย)
-if (CFG.api) run('hello').then(r => { if (r && r.open === false && !busy && !$('#ask').hidden && !$('#code').value) say(CLOSED); });
+if (CFG.api) run('hello').then(r => { if (r && r.open === false && CARD && !busy && !$('#card').hidden && $('#msg').hidden) say(CLOSED); });
 </script>
 </body>
 </html>
