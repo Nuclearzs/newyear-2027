@@ -62,13 +62,14 @@
     <h2>สแกน QR บนบัตรของตัวเอง<span class="zh">請掃描自己卡片上的 QR Code</span></h2>
     <p class="msg" id="msg2" role="alert" hidden></p>
     <p class="note">ใช้กล้องมือถือสแกน QR บน<b>บัตรเข้างานของคุณ</b> แล้วกดลงทะเบียน</p>
-    <p class="note">ไม่มีบัตร / บัตรหาย ติดต่อทีมงานที่โต๊ะลงทะเบียน<span class="zh">沒有卡片請洽簽到處工作人員</span></p>
+    <p class="note">ไม่มีบัตร / บัตรหาย แจ้งทีมงานที่โต๊ะจับรางวัล<span class="zh">沒有卡片請洽抽獎台工作人員</span></p>
   </section>
   <section id="done" hidden>
     <div class="tick"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg></div>
     <h2>คุณลงทะเบียนแล้ว<span class="zh">您已完成簽到</span></h2>
     <div class="who"><div class="id"></div><div class="nm"></div><div class="dp"></div></div>
     <p id="when" style="margin:10px 0 0;font-size:18px;font-weight:600"></p>
+    <p class="note" id="trial" hidden>ตอนนี้เป็น<b>ช่วงทดลอง</b> (ก่อนวันงาน) · วันงานต้องสแกนบัตรอีกครั้ง<span class="zh">目前為測試期，活動當天請再掃描一次</span></p>
   </section>
   <div id="more" hidden>
     <button class="plain" id="undo">ไม่ใช่ฉัน (สแกนผิดใบ) ยกเลิก<span class="zh">不是我，取消簽到</span></button>
@@ -112,6 +113,7 @@ $('#go').addEventListener('click', async () => {
   mine = !!r.mine;
   for (const [c, k] of [['id', 'id'], ['nm', 'name'], ['dp', 'dept']]) $(`#done .${c}`).textContent = r.me[k];
   $('#when').textContent = `${r.again ? 'ลงไว้ตั้งแต่' : 'เวลา'} ${r.me.time} น.`;
+  $('#trial').hidden = !r.test;
   show('done');
 });
 $('#undo').addEventListener('click', async () => {
@@ -120,7 +122,7 @@ $('#undo').addEventListener('click', async () => {
   if (!r) return alert('เน็ตหลุด ยังยกเลิกไม่ได้ ลองกดอีกครั้ง');
   mine = false; show('card'); say('');
 });
-const CLOSED = 'ปิดรับลงทะเบียนแล้ว ถ้ายังไม่ได้ลง ติดต่อทีมงาน';
+const CLOSED = 'ปิดรับลงทะเบียนแล้ว ถ้ายังไม่ได้ลง แจ้งทีมงานที่โต๊ะจับรางวัล';
 if (CARD) { $('#cid').textContent = CARD[1]; show('card'); if (CFG.open === false) say(CLOSED); }
 else { show('nocard'); if (RAW) { $('#msg2').textContent = 'QR นี้ไม่ใช่บัตรเข้างาน'; $('#msg2').hidden = false; } }
 // หน้าบนเว็บอื่น: ถามว่ายังเปิดรับไหม (ปลุกระบบบน Google ให้พร้อมไปด้วย)
