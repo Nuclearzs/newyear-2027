@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="format-detection" content="telephone=no">
+<title>ทายทีมผู้ชนะ · งานปีใหม่ 2027</title>
+<style>
+  :root { --navy: #0b2a80; --ink: #0b1f45; --muted: #51638c; --line: #c9d6ee; --ok: #0f8a58; --bad: #c22a3c; --gold: #c99a2e; color-scheme: light; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; min-height: 100%; }
+  body { font-family: "IBM Plex Sans Thai", "Sarabun", "Noto Sans Thai", system-ui, "Leelawadee UI", sans-serif; color: var(--ink); background: #eaf1fc; line-height: 1.45; -webkit-text-size-adjust: 100%; }
+  header { background: linear-gradient(180deg, #123a9c, #061a4f); color: #fff; padding: 16px 20px 18px; text-align: center; }
+  header h1 { margin: 0; font-size: 23px; }
+  header h1 .zh { display: inline; color: #bcd3f8; font-size: 15px; margin-left: 6px; }
+  header p { margin: 3px 0 0; color: #f1cf73; font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+  main { max-width: 460px; margin: 0 auto; padding: 16px 16px 28px; }
+  section { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 20px 18px; text-align: center; }
+  h2 { margin: 0 0 4px; font-size: 22px; line-height: 1.3; }
+  .zh { display: block; font-size: 14px; font-weight: 400; color: var(--muted); }
+  .note { margin: 10px 0 0; color: var(--muted); font-size: 15px; }
+  /* เลือกว่าเป็นพนักงาน หรือบุคคลภายนอก */
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 4px; }
+  .seg button { margin: 0; padding: 12px 8px; font-size: 17px; line-height: 1.3; background: #f0f6ff; color: var(--navy); border: 2px solid var(--line); border-radius: 14px; }
+  .seg button.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .seg button .zh { font-size: 12px; }
+  .seg button .sub { display: block; font-size: 13px; font-weight: 600; opacity: .9; }
+  .nw { white-space: nowrap; }
+  .inp { width: 100%; margin: 12px 0 0; padding: 13px 12px; font: inherit; font-size: 22px; font-weight: 700; text-align: center; color: var(--ink); background: #f5f9ff; border: 2px solid #7ea6e8; border-radius: 16px; }
+  .inp.code { font-size: 34px; letter-spacing: .3em; font-variant-numeric: tabular-nums; }
+  .inp.sm { font-size: 18px; font-weight: 600; }
+  .inp:focus { outline: 3px solid #9cc2ff; }
+  .inp::placeholder { color: #b4c3e0; font-weight: 600; letter-spacing: 0; font-size: 18px; }
+  .msg { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: #fdecee; color: var(--bad); font-weight: 600; overflow-wrap: anywhere; }
+  button { display: block; width: 100%; margin-top: 14px; padding: 15px; font: inherit; font-size: 20px; font-weight: 700; border-radius: 16px; border: 0; background: var(--navy); color: #fff; cursor: pointer; }
+  button:disabled { background: #a9b8d6; }
+  button.plain { background: #fff; color: var(--navy); border: 2px solid var(--line); font-size: 17px; padding: 12px; }
+  button .zh { color: inherit; opacity: .85; }
+  .who { margin: 0 0 14px; padding: 12px 10px; border-radius: 16px; background: #f0f6ff; }
+  .who .hi { color: var(--muted); font-size: 15px; }
+  .who .nm { font-size: 26px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+  .who .org { color: var(--muted); font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+  .teams { display: grid; gap: 12px; margin-top: 12px; }
+  .teams.two { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .team { position: relative; margin: 0; padding: 18px 14px; border-radius: 18px; font-size: 24px; text-align: center; color: #fff; background: var(--c); border: 4px solid transparent; box-shadow: 0 3px 0 rgba(0, 0, 0, .18); overflow-wrap: anywhere; }
+  .teams.two .team { padding: 14px 6px; font-size: 18px; line-height: 1.25; min-height: 66px; }
+  .team.sel { border-color: #0b1f45; box-shadow: 0 0 0 4px #fff inset, 0 3px 0 rgba(0, 0, 0, .18); }
+  .team.sel::after { content: "✓"; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 50%; background: #fff; color: var(--c); font-size: 22px; line-height: 34px; }
+  .teams.two .team.sel::after { right: -6px; top: -6px; transform: none; width: 26px; height: 26px; font-size: 16px; line-height: 26px; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); }
+  .wait { margin: 10px 0 0; color: var(--muted); font-weight: 600; }
+  .big { border: 0; color: #fff; padding: 26px 18px; background: var(--c, var(--ok)); }
+  .big h2 { font-size: 26px; }
+  .big .zh, .big .note { color: #fff; opacity: .92; }
+  .big .pick { margin: 10px 0 2px; font-size: 34px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+  .tick { width: 80px; height: 80px; margin: 0 auto 8px; border-radius: 50%; background: #fff; color: var(--c, var(--ok)); display: grid; place-items: center; font-size: 46px; font-weight: 800; }
+  .ticket { display: inline-block; margin-top: 12px; padding: 8px 16px; border-radius: 14px; background: rgba(255, 255, 255, .18); border: 2px dashed rgba(255, 255, 255, .7); font-weight: 700; font-size: 17px; overflow-wrap: anywhere; }
+  .ticket b { font-size: 26px; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+  .chip { padding: 6px 12px; border-radius: 999px; color: #fff; background: var(--c); font-weight: 700; font-size: 15px; }
+  #result { background: linear-gradient(160deg, #f6d77a, #c99a2e); color: #3a2500; border: 0; }
+  #result .zh, #result .note { color: #3a2500; }
+  .trophy { font-size: 56px; line-height: 1; }
+  .champ { display: inline-block; margin: 8px 0 4px; padding: 8px 18px; border-radius: 14px; color: #fff; background: var(--c); font-size: 28px; font-weight: 800; overflow-wrap: anywhere; }
+  .mine { margin-top: 14px; padding: 14px 12px; border-radius: 16px; font-weight: 700; font-size: 19px; overflow-wrap: anywhere; }
+  .mine.yes { background: #0f8a58; color: #fff; }
+  .mine.no { background: #eef2f9; color: var(--muted); }
+  .mine .no2 { display: block; margin-top: 4px; font-size: 15px; font-weight: 600; opacity: .9; }
+  /* ผู้โชคดี: ให้ทีมงานตรวจว่าเป็นมือถือเครื่องที่ทายจริง (นาฬิกาเดิน + แสงวิ่ง = ไม่ใช่ภาพแคปหน้าจอ) */
+  #lucky { position: relative; overflow: hidden; border: 0; color: #3a2500; background: linear-gradient(160deg, #fff3c4, #f1cf73 45%, #c99a2e); padding: 26px 16px 22px; animation: glow 1.6s ease-in-out infinite alternate; }
+  #lucky::before { content: ""; position: absolute; inset: -40% auto -40% -60%; width: 40%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent); transform: rotate(18deg); animation: sweep 2.4s linear infinite; pointer-events: none; }
+  @keyframes sweep { to { left: 130%; } }
+  #lucky h2 { font-size: 32px; color: #6b3d00; }
+  #lucky .zh { color: #6b3d00; }
+  #lucky .nm { margin-top: 10px; font-size: 30px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+  #lucky .idl { margin-top: 2px; font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+  #lucky .num { display: inline-block; margin-top: 10px; padding: 4px 16px; border-radius: 14px; background: #0b2a80; color: #fff; font-size: 34px; font-weight: 800; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+  #lucky .key { margin: 14px auto 0; padding: 10px 12px; max-width: 300px; border-radius: 16px; background: #fff; border: 3px dashed #6b3d00; }
+  #lucky .key span { display: block; font-size: 15px; font-weight: 700; }
+  #lucky .key b { display: block; font-size: 52px; line-height: 1.1; letter-spacing: .18em; color: #0b2a80; font-variant-numeric: tabular-nums; }
+  #lucky .clock { margin-top: 10px; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  #lucky .note { color: #3a2500; font-weight: 600; }
+  @keyframes glow { from { box-shadow: 0 0 0 0 rgba(241, 207, 115, .0); } to { box-shadow: 0 0 0 10px rgba(241, 207, 115, .45); } }
+  .foot { margin: 16px 0 0; text-align: center; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ทายทีมผู้ชนะ<span class="zh">猜冠軍隊伍</span></h1>
+  <p id="title">งานปีใหม่ 2027</p>
+</header>
+<main aria-live="polite">
+  <section id="loading"><p class="wait">กำลังโหลด…<span class="zh">載入中…</span></p></section>
+
+  <section id="wait" hidden>
+    <h2>ยังไม่เปิดให้ทาย<span class="zh">尚未開放</span></h2>
+    <p class="note">รอทีมงานเปิดให้ทาย หน้านี้จะเปลี่ยนเอง<br>ทีมที่แข่ง:</p>
+    <div class="chips" id="waitTeams"></div>
+    <button class="plain" id="reload1">โหลดใหม่<span class="zh">重新整理</span></button>
+  </section>
+
+  <section id="ask" hidden>
+    <h2>คุณคือใคร?<span class="zh">您是哪一位？</span></h2>
+    <div class="seg" role="tablist">
+      <button type="button" id="tabEmp" role="tab">พนักงาน TYC<span class="zh">TYC 員工</span></button>
+      <button type="button" id="tabGuest" role="tab">บุคคลภายนอก<span class="sub"><span class="nw">ลูกค้า</span> · <span class="nw">ซัพพลายเออร์</span> · <span class="nw">แขก</span></span><span class="zh">客戶 · 供應商 · 來賓</span></button>
+    </div>
+    <form id="fEmp" autocomplete="off">
+      <input class="inp code" id="code" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="รหัสพนักงาน 4 หลัก" aria-label="รหัสพนักงาน 4 หลัก" enterkeyhint="next">
+      <button id="goEmp" disabled>ถัดไป<span class="zh">下一步</span></button>
+    </form>
+    <form id="fGuest" autocomplete="off" hidden>
+      <input class="inp" id="gName" maxlength="30" placeholder="ชื่อ-นามสกุล" aria-label="ชื่อ-นามสกุล" autocapitalize="words" enterkeyhint="next">
+      <input class="inp sm" id="gCo" maxlength="40" placeholder="บริษัท (ไม่ใส่ก็ได้)" aria-label="บริษัท" autocapitalize="words" enterkeyhint="next">
+      <button id="goGuest" disabled>ถัดไป<span class="zh">下一步</span></button>
+    </form>
+    <p class="msg" id="msg" role="alert" hidden></p>
+    <p class="wait" id="wait1" hidden>กำลังตรวจ รอสักครู่…</p>
+  </section>
+
+  <section id="pick" hidden>
+    <div class="who"><div class="hi">สวัสดี</div><div class="nm"></div><div class="org"></div></div>
+    <h2>คิดว่าทีมไหนจะชนะ?<span class="zh">您覺得哪一隊會贏？</span></h2>
+    <div class="teams" id="teams"></div>
+    <p class="msg" id="msg2" role="alert" hidden></p>
+    <button id="confirm" disabled>แตะเลือกทีมก่อน</button>
+    <p class="wait" id="wait2" hidden>กำลังบันทึก รอสักครู่…</p>
+    <button class="plain" id="rename1">ไม่ใช่ฉัน / แก้ชื่อ<span class="zh">不是我 / 更改</span></button>
+  </section>
+
+  <section id="done" class="big" hidden>
+    <div class="tick">✓</div>
+    <h2>ทายเรียบร้อย<span class="zh">已完成投票</span></h2>
+    <div class="pick" id="donePick"></div>
+    <div class="ticket" id="doneTicket"></div>
+    <p class="note">เปลี่ยนทีมได้ จนกว่าทีมงานจะปิดรับ<span class="zh">截止前可更改</span></p>
+  </section>
+  <div id="doneMore" hidden>
+    <button class="plain" id="change">เปลี่ยนทีม<span class="zh">更改隊伍</span></button>
+    <button class="plain" id="rename2">ไม่ใช่ฉัน / แก้ชื่อ (ลบคำทายนี้แล้วใส่ใหม่)<span class="zh">不是我 / 更改</span></button>
+  </div>
+
+  <section id="closed" hidden>
+    <h2>ปิดรับคำทายแล้ว<span class="zh">投票已截止</span></h2>
+    <p class="note">รอประกาศทีมที่ชนะ หน้านี้จะเปลี่ยนเอง</p>
+    <div id="closedMine"></div>
+    <button class="plain" id="reload2">โหลดใหม่<span class="zh">重新整理</span></button>
+  </section>
+
+  <section id="lucky" hidden>
+    <div class="trophy">🎉</div>
+    <h2>คุณคือผู้โชคดี!<span class="zh">恭喜您中獎！</span></h2>
+    <div class="nm" id="luckyName"></div>
+    <div class="idl" id="luckyId"></div>
+    <div class="num" id="luckyNo"></div>
+    <div class="key"><span>รหัสรับรางวัล · 領獎碼</span><b id="luckyKey"></b></div>
+    <div class="clock" id="luckyClock"></div>
+    <p class="note" id="luckyHow">โชว์หน้านี้ให้ทีมงานเพื่อรับรางวัล<span class="zh">請出示此畫面領獎</span></p>
+  </section>
+
+  <section id="result" hidden>
+    <div class="trophy">🏆</div>
+    <h2>ทีมที่ชนะ<span class="zh">冠軍隊伍</span></h2>
+    <div class="champ" id="champ"></div>
+    <div id="resultMine"></div>
+  </section>
+
+  <p class="foot" id="foot"></p>
+</main>
+<script>
+'use strict';
+const CFG = {"api": "https://script.google.com/macros/s/AKfycbwOYapLN1ABa_QPAeJu0Uff9pgLyTk2j4gWTeq6BZoV99ZmQRBbmr7lPRP3w5BE0_akoQ/exec"};
+const COLORS = ['#e53950', '#2f7df6', '#18a058', '#e8950c', '#8b5cf6', '#db2777', '#0e9bb0', '#64748b', '#a16207', '#4338ca', '#4d7c0f', '#9f1239'];
+const $ = s => document.querySelector(s);
+const VIEWS = ['loading', 'wait', 'ask', 'pick', 'done', 'closed', 'lucky', 'result'];
+let S = null;          // สถานะเกมล่าสุด {st, title, teams, win, wins: [หมายเลขผู้โชคดี]}
+let me = null;         // คำทายของมือถือเครื่องนี้จาก Google {no, name, t, time, e: รหัสพนักงาน, org: ฝ่าย/บริษัท, k: รหัสรับรางวัล}
+let who = null;        // ตัวตนที่ตรวจแล้ว รอเลือกทีม {e, name, org} (พนักงาน) หรือ {name, org} (บุคคลภายนอก)
+let tab = 'emp', sel = -1, busy = false, timer = 0, clockT = 0;
+
+// มือถือเครื่องนี้ (1 เครื่อง = 1 คำทาย · เปลี่ยนทีม/ชื่อได้เฉพาะเครื่องที่ทายไว้)
+const DEV = (() => {
+  const make = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+  try { let d = localStorage.getItem('guess-dev') || ''; if (!/^[0-9a-f]{32}$/.test(d)) { d = make(); localStorage.setItem('guess-dev', d); } return d; }
+  catch { return make(); }
+})();
+// จำคำทายไว้ในเครื่อง (ปิดแล้วเปิดหน้าใหม่ก็เห็นว่าทายทีมไหน) · เปิดหน้าใหม่ทุกครั้งจะถาม Google ซ้ำ
+function remember(v) { try { v ? localStorage.setItem('guess-me', JSON.stringify(v)) : localStorage.removeItem('guess-me'); } catch {} }
+function recall() { try { const v = JSON.parse(localStorage.getItem('guess-me') || 'null'); return v && Number.isInteger(v.no) && v.no > 0 ? v : null; } catch { return null; } }
+me = recall();
+
+// เรียกระบบบน Google แบบไม่ใช้บัญชี Google ของมือถือ · ไม่ตอบใน 20 วิ หรือเน็ตหลุด = null
+function api(body) {
+  return new Promise(done => {
+    const t = setTimeout(() => done(null), 20000);
+    fetch(CFG.api, { method: 'POST', body: JSON.stringify(body), credentials: 'omit', cache: 'no-store' })
+      .then(r => r.ok ? r.json() : null)
+      .then(r => { clearTimeout(t); done(r && typeof r === 'object' ? r : null); }, () => { clearTimeout(t); done(null); });
+  });
+}
+
+const color = i => COLORS[i % COLORS.length];
+const teamName = i => (S && S.teams[i]) || '';
+const num = n => '#' + String(n).padStart(3, '0');
+const myOk = () => me && S && me.t >= 0 && me.t < S.teams.length;
+let checked = false;   // me มาจาก Google แล้วในการเปิดหน้านี้ (ไม่ใช่แค่ที่จำไว้ในเครื่อง)
+const isLucky = () => checked && myOk() && S.st === 'done' && Array.isArray(S.wins) && S.wins.includes(me.no) && /^\d{4}$/.test(me.k || '');
+const idLine = v => v.e ? `รหัสพนักงาน ${v.e}` + (v.org ? ` · ${v.org}` : '') : (v.org || 'แขกรับเชิญ');
+function show(v) {
+  VIEWS.forEach(x => { $('#' + x).hidden = x !== v; });
+  $('#doneMore').hidden = v !== 'done';
+  clearInterval(clockT);
+  if (v === 'lucky') { tickClock(); clockT = setInterval(tickClock, 1000); }
+  scrollTo(0, 0);
+}
+function tickClock() { $('#luckyClock').textContent = '⏱ ' + new Date().toLocaleTimeString('th-TH', { hour12: false }); }
+function say(el, t) { $(el).textContent = t || ''; $(el).hidden = !t; }
+function setGame(r) {
+  if (!r || !Array.isArray(r.teams)) return;
+  S = { st: r.st, title: r.title, teams: r.teams, win: r.win, wins: r.wins || [] };
+  $('#title').textContent = S.title;
+  document.title = 'ทายทีมผู้ชนะ · ' + S.title;
+}
+function chip(i) { const s = document.createElement('span'); s.className = 'chip'; s.style.setProperty('--c', color(i)); s.textContent = teamName(i); return s; }
+const current = () => VIEWS.find(v => !$('#' + v).hidden);
+
+// วาดหน้าตามสถานะเกม
+function render() {
+  if (!S) return show('loading');
+  if (S.st === 'wait') {
+    const box = $('#waitTeams'); box.textContent = '';
+    S.teams.forEach((_, i) => box.appendChild(chip(i)));
+    return show('wait');
+  }
+  if (S.st === 'closed') {
+    const box = $('#closedMine'); box.textContent = '';
+    if (myOk()) {
+      const m = document.createElement('div'); m.className = 'mine no';
+      m.append(`${me.name} ทาย `, chip(me.t));
+      const s = document.createElement('span'); s.className = 'no2'; s.textContent = 'หมายเลขของคุณ ' + num(me.no); m.appendChild(s);
+      box.appendChild(m);
+    }
+    return show('closed');
+  }
+  if (S.st === 'done') {
+    if (isLucky()) {
+      $('#luckyName').textContent = me.name; $('#luckyId').textContent = idLine(me);
+      $('#luckyNo').textContent = num(me.no); $('#luckyKey').textContent = me.k;
+      $('#luckyHow').firstChild.textContent = me.e ? 'โชว์หน้านี้ + บัตรพนักงาน ให้ทีมงานเพื่อรับรางวัล' : 'โชว์หน้านี้ให้ทีมงานเพื่อรับรางวัล';
+      return show('lucky');
+    }
+    $('#champ').textContent = teamName(S.win); $('#champ').style.setProperty('--c', color(S.win));
+    const box = $('#resultMine'); box.textContent = '';
+    if (myOk()) {
+      const ok = me.t === S.win, m = document.createElement('div');
+      m.className = 'mine ' + (ok ? 'yes' : 'no');
+      m.textContent = ok ? `🎉 ${me.name} ทายถูก! ลุ้นรางวัลบนจอใหญ่` : `${me.name} ทาย ${teamName(me.t)} · ไว้ลุ้นใหม่นะ`;
+      const s = document.createElement('span'); s.className = 'no2'; s.textContent = 'หมายเลขของคุณ ' + num(me.no); m.appendChild(s);
+      box.appendChild(m);
+    }
+    return show('result');
+  }
+  // เปิดให้ทาย
+  if (myOk() && sel < 0) return showDone();
+  if (myOk() || who) return showPick();
+  return ask('');
+}
+
+function setTab(t) {
+  tab = t;
+  $('#tabEmp').classList.toggle('on', t === 'emp'); $('#tabGuest').classList.toggle('on', t === 'guest');
+  $('#tabEmp').setAttribute('aria-selected', t === 'emp'); $('#tabGuest').setAttribute('aria-selected', t === 'guest');
+  $('#fEmp').hidden = t !== 'emp'; $('#fGuest').hidden = t !== 'guest';
+  say('#msg', ''); canGo();
+}
+function canGo() {
+  $('#goEmp').disabled = busy || !/^\d{4}$/.test(digits($('#code').value));
+  $('#goGuest').disabled = busy || Array.from($('#gName').value.trim()).length < 2;
+}
+const digits = s => String(s).replace(/[๐-๙]/g, c => '๐๑๒๓๔๕๖๗๘๙'.indexOf(c)).replace(/\D/g, '');
+function ask(t) {
+  who = null; sel = -1; show('ask'); setTab(tab); say('#msg', t);
+  if (t) (tab === 'emp' ? $('#code') : $('#gName')).select();
+}
+
+function showPick() {
+  const p = me || who;
+  $('#pick .nm').textContent = p.name;
+  $('#pick .org').textContent = idLine(p);
+  $('#rename1').hidden = !!me;                 // ทายไปแล้ว = แก้ชื่อจากหน้า "ทายเรียบร้อย"
+  const box = $('#teams'); box.textContent = '';
+  box.classList.toggle('two', S.teams.length > 5);       // ทีมเยอะ = 2 แถว ไม่ต้องเลื่อนจอยาว
+  S.teams.forEach((n, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'team' + (i === sel ? ' sel' : ''); b.style.setProperty('--c', color(i));
+    b.textContent = n.replace(/\+(?=\S)/g, '+\u200b');           // ชื่อยาวขึ้นบรรทัดใหม่หลัง + (PUR+PC+ / Supplier) ไม่ตัดกลางคำ
+    b.setAttribute('aria-pressed', i === sel ? 'true' : 'false');
+    b.addEventListener('click', () => { sel = i; showPick(); $('#confirm').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+    box.appendChild(b);
+  });
+  $('#confirm').disabled = sel < 0 || busy;
+  $('#confirm').textContent = sel < 0 ? 'แตะเลือกทีมก่อน' : `ยืนยัน ทาย "${teamName(sel)}"`;
+  say('#msg2', '');
+  if (current() !== 'pick') show('pick');
+}
+
+function showDone() {
+  $('#done').style.setProperty('--c', color(me.t));
+  $('#donePick').textContent = teamName(me.t);
+  const tk = $('#doneTicket'); tk.textContent = '';
+  const b = document.createElement('b'); b.textContent = num(me.no);
+  tk.append(me.name + ' · หมายเลข ', b);
+  show('done');
+}
+
+$('#tabEmp').addEventListener('click', () => { setTab('emp'); $('#code').focus(); });
+$('#tabGuest').addEventListener('click', () => { setTab('guest'); $('#gName').focus(); });
+['#code', '#gName', '#gCo'].forEach(s => $(s).addEventListener('input', () => { say('#msg', ''); canGo(); }));
+$('#code').addEventListener('input', e => { const d = digits(e.target.value).slice(0, 4); if (d !== e.target.value) e.target.value = d; canGo(); });
+$('#gName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#gCo').focus(); } });
+
+async function check(body) {
+  busy = true; canGo(); $('#wait1').hidden = false;
+  const r = await api(body);
+  busy = false; canGo(); $('#wait1').hidden = true;
+  if (!r) { say('#msg', 'เน็ตหลุด ลองกดอีกครั้ง'); return null; }
+  setGame(r);
+  if (S && S.st !== 'open') { render(); return null; }
+  if (!r.ok) { say('#msg', r.error || 'ลองใหม่อีกครั้ง'); return null; }
+  document.activeElement && document.activeElement.blur();
+  return r;
+}
+$('#fEmp').addEventListener('submit', async e => {
+  e.preventDefault();
+  const c = digits($('#code').value);
+  if (busy || !/^\d{4}$/.test(c)) return;
+  const r = await check({ op: 'look', code: c, dev: DEV });
+  if (!r) return $('#code').select();
+  who = { e: r.e, name: r.name, org: r.org }; sel = -1; showPick();
+});
+$('#fGuest').addEventListener('submit', async e => {
+  e.preventDefault();
+  const n = $('#gName').value.trim(), c = $('#gCo').value.trim();
+  if (busy || Array.from(n).length < 2) return;
+  const r = await check({ op: 'name', name: n, c: c, dev: DEV });
+  if (!r) return;
+  who = { name: r.name, org: r.org }; sel = -1; showPick();
+});
+
+$('#confirm').addEventListener('click', async () => {
+  if (busy || sel < 0 || !(me || who)) return;
+  busy = true; $('#confirm').disabled = true; $('#wait2').hidden = false;
+  const body = { op: 'vote', dev: DEV, t: sel };
+  if (!me) { if (who.e) body.e = who.e; else { body.name = who.name; body.c = who.org; } }
+  const r = await api(body);
+  busy = false; $('#confirm').disabled = false; $('#wait2').hidden = true;
+  if (!r) return say('#msg2', 'เน็ตหลุด ยังไม่ได้บันทึก ลองกดอีกครั้ง');
+  if (r.code === 'closed') { setGame(r); sel = -1; return render(); }
+  if (['taken', 'name', 'used', 'nf', 'code'].includes(r.code)) return ask(r.error);
+  if (!r.ok) return say('#msg2', r.error || 'ลองใหม่อีกครั้ง');
+  me = r.me; checked = true; who = null; sel = -1; remember(me);
+  showDone();
+});
+
+$('#change').addEventListener('click', () => { if (me) { sel = me.t; showPick(); } });
+$('#rename1').addEventListener('click', () => { ask(''); (tab === 'emp' ? $('#code') : $('#gName')).focus(); });
+$('#rename2').addEventListener('click', async () => {
+  if (busy || !me) return;
+  if (!confirm(`ลบคำทายของ "${me.name}" แล้วใส่ใหม่?\n(ได้หมายเลขใหม่)`)) return;
+  busy = true;
+  const r = await api({ op: 'undo', dev: DEV });
+  busy = false;
+  if (!r) return alert('เน็ตหลุด ยังเปลี่ยนไม่ได้ ลองกดอีกครั้ง');
+  if (r.code === 'closed') { alert(r.error); return refresh(); }
+  const old = me;
+  me = null; remember(null);
+  if (old.e) { tab = 'emp'; $('#code').value = old.e; } else { tab = 'guest'; $('#gName').value = old.name; $('#gCo').value = old.org || ''; }
+  ask('');
+});
+
+// ถามสถานะเป็นระยะ (40–60 วิ สุ่มให้มือถือไม่ถามพร้อมกัน) เฉพาะตอนเปิดหน้านี้อยู่ · กลับมาที่หน้านี้ = ถามทันที
+// ประกาศผลแล้วและทายถูก = ถามถี่ขึ้น (20–30 วิ) จะได้เห็น "คุณคือผู้โชคดี" เร็ว
+// เปิดหน้าครั้งแรก = ขอคำทายของเครื่องนี้จาก Google (ทีมงานอาจลบไปแล้ว · รหัสรับรางวัลมาจาก Google เท่านั้น ไม่ใช่ที่จำในเครื่อง)
+async function refresh(first) {
+  clearTimeout(timer);
+  const body = { op: 'hello' };
+  if (me && (first || !checked)) body.dev = DEV;
+  const r = await api(body);
+  if (r) {
+    const was = S && S.st, wasLucky = isLucky();
+    setGame(r);
+    if (body.dev) { me = r.me || null; checked = true; remember(me); }
+    if (first || was !== S.st || wasLucky !== isLucky() || !['ask', 'pick'].includes(current())) render();
+    $('#foot').textContent = '';
+  } else if (!S) {
+    $('#loading').innerHTML = '<p class="msg">เน็ตหลุด กำลังลองใหม่…</p>';
+  } else {
+    $('#foot').textContent = 'เน็ตหลุด กำลังลองใหม่…';
+  }
+  const hot = S && S.st === 'done' && myOk() && me.t === S.win && !isLucky();
+  timer = setTimeout(() => { if (!document.hidden) refresh(); }, !r ? 8000 + Math.random() * 20000 : hot ? 20000 + Math.random() * 10000 : 40000 + Math.random() * 20000);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); else clearTimeout(timer); });
+$('#reload1').addEventListener('click', () => refresh());
+$('#reload2').addEventListener('click', () => refresh());
+setTab('emp');
+refresh(true);
+</script>
+</body>
+</html>
